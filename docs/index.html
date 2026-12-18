@@ -60,7 +60,7 @@
   <script>
     const projectUrl = "https://pwleqakxgimuljkejluy.supabase.co";
     const anonKey = "sb_publishable_9j0CRl4DKkSMVDS_SoGZ2g_XsUlo-B6";
-    const supabase = window.supabase.createClient(projectUrl, anonKey);
+    const supabaseClient = window.supabase.createClient(projectUrl, anonKey);
     const authSection = document.querySelector("#auth");
     const appSection = document.querySelector("#app");
     const status = document.querySelector("#status");
@@ -94,8 +94,8 @@
       const email = document.querySelector("#email").value.trim();
       const password = document.querySelector("#password").value;
       const action = signup
-        ? supabase.auth.signUp({ email, password })
-        : supabase.auth.signInWithPassword({ email, password });
+        ? supabaseClient.auth.signUp({ email, password })
+        : supabaseClient.auth.signInWithPassword({ email, password });
       const { data, error } = await action;
       if (error) {
         authStatus.textContent = error.message;
@@ -111,7 +111,7 @@
     document.querySelector("#login").addEventListener("click", () => authenticate(false));
     document.querySelector("#signup").addEventListener("click", () => authenticate(true));
     document.querySelector("#logout").addEventListener("click", async () => {
-      await supabase.auth.signOut();
+      await supabaseClient.auth.signOut();
       await applySession(null);
     });
 
@@ -123,7 +123,7 @@
       showMessage("Jij", text, "user");
       prompt.value = "";
       status.textContent = "Je Windows-app verwerkt je vraag…";
-      const { data, error } = await supabase
+      const { data, error } = await supabaseClient
         .from("nexor_mobile_requests")
         .insert({ user_id: currentUser.id, prompt: text })
         .select("id")
@@ -137,7 +137,7 @@
       let attempts = 0;
       const timer = setInterval(async () => {
         attempts += 1;
-        const { data: response, error: responseError } = await supabase
+        const { data: response, error: responseError } = await supabaseClient
           .from("nexor_mobile_responses")
           .select("answer")
           .eq("request_id", requestId)
@@ -158,7 +158,7 @@
       }, 1000);
     });
 
-    supabase.auth.getSession().then(({ data }) => applySession(data.session));
+    supabaseClient.auth.getSession().then(({ data }) => applySession(data.session));
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js");
     }
